@@ -22,6 +22,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 import random
 import shutil
 import subprocess
@@ -31,11 +32,22 @@ from typing import Any
 
 import polars as pl
 
-from trifact.batch.annotate_corpus import is_cloud_runtime
 from trifact.core.params import ROOT, load_params
 from trifact.generation.prompt import build_grounded_prompt, sft_row_to_scored_chunks
 
 log = logging.getLogger("trifact.training.train_llm")
+
+
+def is_cloud_runtime() -> bool:
+    """Return True when running inside an approved cloud runtime (Colab/Kaggle/container, ADR-0025)."""
+    return bool(
+        os.environ.get("COLAB_RELEASE_TAG")
+        or os.environ.get("KAGGLE_KERNEL_RUN_TYPE")
+        or os.environ.get("TRIFACT_CLOUD_RUNTIME") == "1"
+        or Path("/content").is_dir()
+        or Path("/kaggle").is_dir()
+    )
+
 
 # Candidate linear projection names across Qwen3.5 hybrid (Gated DeltaNet + Gated Attn + MLP) and Qwen3
 STANDARD_LINEAR_TARGETS: tuple[str, ...] = (
