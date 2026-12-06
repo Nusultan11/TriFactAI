@@ -1,0 +1,217 @@
+{
+  "hardware": {
+    "host": "df121f210baa",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_cores": 4,
+    "ram_gb": 31.35,
+    "cuda": true,
+    "gpu_count": 2,
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gb": 14.56,
+    "compute_capability": "sm75",
+    "bf16_supported": false,
+    "llama_cpp_cuda": true,
+    "git_sha": "78e3a10fbe90b716476f9e5bf7e98888c8af84b5"
+  },
+  "bf16_lora_preconditions": {
+    "eligible": false,
+    "reasons": [
+      "ROADMAP 7.0 / ADR-0025: cloud.budget_usd=0.0 <= 0; approved paid cloud budget for Ampere+ GPU is required before bf16 LoRA training.",
+      "ADR-0012: GPU Tesla T4 (sm75) lacks Ampere+ native bf16; never run Qwen3.5 bf16 LoRA on T4/sm75 or QLoRA."
+    ],
+    "cloud_runtime": true,
+    "budget_usd": 0.0,
+    "cuda_available": true,
+    "gpu_name": "Tesla T4",
+    "compute_capability": "sm75",
+    "bf16_ampere_supported": false
+  },
+  "llama_cpp_ref": "b12032",
+  "models": {
+    "Qwen/Qwen3.5-0.8B": {
+      "model_name": "Qwen/Qwen3.5-0.8B",
+      "model_type": "qwen3_5_text",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "versions": {
+        "torch": "2.11.0+cu130",
+        "transformers": "5.26.0",
+        "peft": "0.22.0",
+        "vllm": null,
+        "llama_cli": null,
+        "llama_server": null,
+        "llama_quantize": null,
+        "llama_imatrix": null,
+        "llama_perplexity": null
+      },
+      "non_thinking_template_supported": true,
+      "rendered_template_tail": "im_end|>\n<|im_start|>user\nEvidence:\n[1] Astana is the capital of Kazakhstan.\n\nQuestion: What is the capital?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "roundtrip_ok": {
+        "kk": true,
+        "ru": true,
+        "en": true
+      },
+      "linear_modules": {
+        "discovered_linear_modules": {
+          "down_proj": 24,
+          "gate_proj": 24,
+          "in_proj_a": 18,
+          "in_proj_b": 18,
+          "in_proj_qkv": 18,
+          "in_proj_z": 18,
+          "k_proj": 6,
+          "o_proj": 6,
+          "out_proj": 18,
+          "q_proj": 6,
+          "up_proj": 24,
+          "v_proj": 6
+        },
+        "recommended_target_modules": [
+          "down_proj",
+          "gate_proj",
+          "in_proj_a",
+          "in_proj_b",
+          "in_proj_qkv",
+          "in_proj_z",
+          "k_proj",
+          "o_proj",
+          "out_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "excluded_linear_modules": {
+          "lm_head": 1
+        },
+        "has_deltanet_projections": true,
+        "standard_targets_present": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ]
+      },
+      "peft_lora": {
+        "r": 16,
+        "alpha": 32,
+        "target_modules": [
+          "down_proj",
+          "gate_proj",
+          "in_proj_a",
+          "in_proj_b",
+          "in_proj_qkv",
+          "in_proj_z",
+          "k_proj",
+          "o_proj",
+          "out_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "trainable_params": 10822656,
+        "total_params": 763215680,
+        "trainable_pct": 1.418,
+        "merge_greedy_exact_match": true,
+        "sample_output_peft": "The capital of Kazakhstan is **Astana**.\n",
+        "sample_output_merged": "The capital of Kazakhstan is **Astana**.\n"
+      },
+      "elapsed_seconds": 18.92
+    },
+    "Qwen/Qwen3.5-2B": {
+      "model_name": "Qwen/Qwen3.5-2B",
+      "model_type": "qwen3_5_text",
+      "device": "cuda",
+      "dtype": "torch.bfloat16",
+      "versions": {
+        "torch": "2.11.0+cu130",
+        "transformers": "5.26.0",
+        "peft": "0.22.0",
+        "vllm": null,
+        "llama_cli": null,
+        "llama_server": null,
+        "llama_quantize": null,
+        "llama_imatrix": null,
+        "llama_perplexity": null
+      },
+      "non_thinking_template_supported": true,
+      "rendered_template_tail": "im_end|>\n<|im_start|>user\nEvidence:\n[1] Astana is the capital of Kazakhstan.\n\nQuestion: What is the capital?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "roundtrip_ok": {
+        "kk": true,
+        "ru": true,
+        "en": true
+      },
+      "linear_modules": {
+        "discovered_linear_modules": {
+          "down_proj": 24,
+          "gate_proj": 24,
+          "in_proj_a": 18,
+          "in_proj_b": 18,
+          "in_proj_qkv": 18,
+          "in_proj_z": 18,
+          "k_proj": 6,
+          "o_proj": 6,
+          "out_proj": 18,
+          "q_proj": 6,
+          "up_proj": 24,
+          "v_proj": 6
+        },
+        "recommended_target_modules": [
+          "down_proj",
+          "gate_proj",
+          "in_proj_a",
+          "in_proj_b",
+          "in_proj_qkv",
+          "in_proj_z",
+          "k_proj",
+          "o_proj",
+          "out_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "excluded_linear_modules": {
+          "lm_head": 1
+        },
+        "has_deltanet_projections": true,
+        "standard_targets_present": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ]
+      },
+      "peft_lora": {
+        "r": 16,
+        "alpha": 32,
+        "target_modules": [
+          "down_proj",
+          "gate_proj",
+          "in_proj_a",
+          "in_proj_b",
+          "in_proj_qkv",
+          "in_proj_z",
+          "k_proj",
+          "o_proj",
+          "out_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "trainable_params": 16819200,
+        "total_params": 1898644288,
+        "trainable_pct": 0.8859,
+        "merge_greedy_exact_match": true,
+        "sample_output_peft": "Based on the evidence provided, the capital of Kazakhstan is **Astana**.",
+        "sample_output_merged": "Based on the evidence provided, the capital of Kazakhstan is **Astana**."
+      },
+      "elapsed_seconds": 36.45
+    }
+  },
+  "llama_cpp_version": "version: 0.8.0-dev (build 12032, commit dde879bc4)\nbuilt with GNU 13.3.0 for Linux x86_64"
+}

@@ -428,17 +428,18 @@ teacher:                    # ADR-0015, ADR-0020: llama.cpp on Kaggle T4 x2 (vLL
           # decode ~190 tok/s; 32 sequences x 550: decode 220 vs 201 tok/s at 16 (parallel stays 16)
   time_budget_h: 11.0       # per Kaggle session (12 h limit); weekly GPU quota 30 h, cost 0 USD
 
-llm:                        # ADR-0012
+llm:                        # ADR-0012 (Step 0 verified 2026-12-06: transformers 5.26, peft 0.22, llama.cpp b12032)
   base_model: Qwen/Qwen3.5-2B
   candidates: [Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-4B, Qwen/Qwen3.5-9B]
   control_baseline: Qwen/Qwen3-1.7B
   lora: {dtype: bf16, r: 16, alpha: 32, dropout: 0.05,
-         target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]}
+         # All 12 verified linear projections across 6 Gated Attn + 18 Gated DeltaNet + 24 MLP layers
+         target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, in_proj_a, in_proj_b, out_proj, gate_proj, up_proj, down_proj]}
   thinking: false
   epochs: 2
   lr: 2.0e-4
   max_seq_len: 4096
-  serve_quant: Q4_K_M
+  serve_quant: Q5_K_M       # GEN-Q winner for 4 GB local serving (1.35 GB, KLD 0.0111 vs 0.0275 for Q4_K_M)
 
 verification:
   nli_model: MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7

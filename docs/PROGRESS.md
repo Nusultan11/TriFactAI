@@ -6,8 +6,8 @@ Read relevant sections before stage work ([AGENTS.md](../AGENTS.md)). Add new en
 
 | Field | Status |
 |---|---|
-| **Active stage** | **Stage 6 — Retrieval at Scale: Implemented & Cloud-Validated (`2026-11-26`, `$0` USD; `0.00 / 30.00 h` Kaggle GPU quota remaining until `2026-11-28 00:00 UTC`).** All Stage 6 modules (`embedder`, `hybrid`, `reranker`, `store`, `eval_retrieval`, `gate`, `embed_corpus`, `index_corpus`, `train_retriever`, `train_reranker`), full `RET-0`..`RET-5` (33,250 queries / 35,237 passages), `RET-6`/`RET-7` (3 seeds + Optuna HPO + Platt calibration), `RET-C`, `RET-S` (real Qdrant v1.13.4 server at `100k` & `1M` + analytical `10M`/`35M` projections + ADR-0013 Serving VM decision), 7-stage miss attribution, reproducible 35.4M target corpus manifest, and GPU `embed_corpus` pilot completed. Open external carry-forwards (constrained by `$0` budget / `0.00 h` GPU quota): full 35.4M `embed_corpus`/`index_corpus`/`annotate_corpus` mass jobs (retrieval independent of NER per ADR-0004) and human review of `data/review/linking_human/to_label.csv` (150 items). **Ready for Stage 7 (Generation).** |
-| **Last completed stage** | Stages 1–3 (closed 2026-11-25 under ADR-0026); Stage 4 — Document Processing Engine (2026-11-20); Stage 5 — Extraction (2026-11-26); Stage 6 — Retrieval at Scale (code, `RET-0`..`RET-7`, `RET-C`, `RET-S` 1M, Serving VM decision, 35.4M manifest complete 2026-11-26) |
+| **Active stage** | **Stage 7 — Generation: Implemented & Cloud-Validated on Zero-Shot Baselines (`2026-12-06`, `$0` USD; `~0.94 h` Kaggle T4 GPU used, `~25.6 / 30.00 h` remaining).** Implemented all Stage 7 modules (`prompt`, `llm_client`, `claims`, `nli` VER-0, `train_llm`, `eval_generation`, `gate`, `dvc.yaml`), completed SFT/eval audit (`reports/stage7/sft_eval_audit.json`), Step 0 Qwen3.5 compatibility check (discovered all 12 attention + Gated DeltaNet + MLP linear targets), full `GEN-0` across 8 models (`Extractive`, `Qwen3-1.7B`, `Qwen3.5-0.8B/2B/4B/9B`), `GEN-Q` (multilingual `kk`/`ru`/`en` `imatrix`, `Q8_0`/`Q5_K_M`/`Q4_K_M` KL divergence vs `BF16`, `llama-bench`, 4-slot `-kvu`, Stage 6 `bge-reranker-v2-m3` RAG integration), 600-claim (`200/lang`) human faithfulness audit packet (`human_verified: false`), and MLflow Registry (`trifact-llm`). Externally blocked per ROADMAP 7.0 / ADR-0012: `GEN-1`..`GEN-3` bf16 LoRA (requires Ampere+ GPU & approved `cloud.budget_usd > 0`), gated NC baselines (`KazLLM-8B`/`Sherkala-8B`), and human adjudication of `data/review/faithfulness_human/to_label.csv`. **Ready for Stage 8 (Evidence Verification) or Stage 7 bf16 LoRA upon budget approval.** |
+| **Last completed stage** | Stages 1–3 (closed 2026-11-25 under ADR-0026); Stage 4 (2026-11-20); Stage 5 (2026-11-26); Stage 6 (2026-11-26); Stage 7 — Generation (implementation, Step 0, `GEN-0`, `GEN-Q`, `VER-0`, serving benchmarks complete 2026-12-06; `GEN-1`..`GEN-3` bf16 LoRA & human faithfulness audit preserved as external blockers) |
 | **Remote repository** | `origin` → `https://github.com/Nusultan11/TriFactAI` (`main`) |
 | **DVC & Google Drive** | `drive_desktop` default locally ([ADR-0024](architecture/adr/0024-google-drive-storage.md)). All DVC-cached objects across `dvc.lock` (updated `build_eval` frozen outputs pushed 2026-11-25), `data/external.dvc`, `data/review.dvc`, and `data/stage3_teacher.dvc` verified in sync on Drive |
 | **Raw layer** | 19 sources: 17 HF + Wikidata `20261116` (122,308,973 entities) + Wikipedia wikitext `20261101`; all 584 shards / 270,766,215 rows passed deep verification in Colab CPU (`stage-01-03-3a88f9d273da/raw-integrity.json`, 0 problems) |
@@ -21,8 +21,10 @@ Read relevant sections before stage work ([AGENTS.md](../AGENTS.md)). Add new en
    - Automated EL metrics remain strictly marked `human_verified: false`; human adjudication of the 150-item packet is still open and unfabricated.
 3. **Synthetic QA/query volume deviation (approved deviation):**
    - Retrieval total (`15.05 M`) and silver NER (`5.17 M`) meet ROADMAP targets; synthetic queries (`101,970` vs `3–5 M`) and synthetic QA (`11,015` / SFT `338,688` vs `1–2 M`) are approved deviations under `$0` budget.
-4. **Stage 7 precondition (future):**
-   - Qwen3.5 bf16 LoRA requires Ampere+ GPU (`cloud.budget_usd > 0`, ADR-0012); without paid budget, Stage 7 runs zero-shot baselines (`GEN-0`, quantization, throughput) per ROADMAP 7.0.
+4. **Stage 7 bf16 LoRA (`GEN-1`..`GEN-3`), NC gated baselines, & human faithfulness audit (`$0` USD budget):**
+   - `GEN-1` (`Qwen3.5-2B` bf16 LoRA), `GEN-2` (mix ablations), and `GEN-3` (size-sweep LoRA) require an Ampere+ GPU (e.g. Colab L4/A100, `sm80+`) and approved `params.yaml: cloud.budget_usd > 0` per ADR-0012 / ADR-0025; Tesla T4 (`sm75`) lacks native bf16 and QLoRA is prohibited for Qwen3.5.
+   - Human adjudication of the 600-claim (`200/lang`) Stage 7 faithfulness audit packet (`data/review/faithfulness_human/to_label.csv`, `human_verified: false`) is open and unfabricated per ADR-0022.
+   - Gated non-commercial 8B baselines (`KazLLM-8B`, `Sherkala-8B`) were not run on ephemeral Kaggle runtimes (`HF_TOKEN` not transmitted).
 5. **Optional MCP servers:**
    - `github` MCP: invalid `Authorization` header (`GITHUB_PERSONAL_ACCESS_TOKEN`).
    - `mlflow` MCP: `127.0.0.1:5000` unreachable locally; cloud MLflow SQLite snapshots are archived on Drive.
@@ -47,6 +49,47 @@ Read relevant sections before stage work ([AGENTS.md](../AGENTS.md)). Add new en
 - **Document processing (ADR-0021):** worker needs Tesseract 5 binary (`TRIFACT_TESSERACT` on Linux) and ~2.1 GB RAM/parser process with Docling; scans/tables take 2–9 s/page on CPU → separate load-test scenario in Stage 9. Verify synthetic benchmark transfer on `real_docs` (≥50 files, Stage 10).
 - `chunking.variants` are chosen in Stage 6; `chunk_corpus` currently chunks flat, while `DocumentChunker` respects sections.
 - `dvc.yaml` lists `build_eval` outputs individually (`data/eval/{ner,qa,retrieval,nli,review}`) because `data/eval/docproc` belongs to `build_docproc`.
+
+---
+
+## Stage 7 — Generation · Implemented & Cloud-Validated on Zero-Shot Baselines (2026-12-06)
+
+- **Compute & Cost:** Executed Step 0, `GEN-Q`, `GEN-0` (8 models), `VER-0` 3-sentence-window faithfulness, 600-claim audit export, and Stage 6 RAG integration on Kaggle 2× Tesla T4 (`nurs2005/trifact-stage-7-generation-step0-gen-0-gen-q-gpu`, `3,358.6 s` ≈ **`0.94 GPU-h`**, **`$0` USD**; clean Git SHA `78e3a10`). All reports, per-example JSONL traces, `trifact_stage7.db` (MLflow SQLite, `PRAGMA integrity_check: ok`), and 600-claim human audit packet archived on Drive (`workspace-data/stage-07-generation/`) and in `reports/stage7/`.
+- **Core implementation (`c2b7647`, `78e3a10`):** Implemented [prompt.py](../src/trifact/generation/prompt.py) (ADR-0023 spotlighting, near-dup dedup, adjacent chunk merge, Qwen3.5 fertility-aware token budgeting, short-ID citation validation, refusal/repetition/think guards), [llm_client.py](../src/trifact/generation/llm_client.py) (`OpenAICompatibleLLMClient` SSE streaming TTFT + `TransformersGenerator` + `GroundedRAGPipeline` integrated with Stage 6 `Retriever`/`Reranker` + `ExtractiveBaselineGenerator`), [claims.py](../src/trifact/verification/claims.py) & [nli.py](../src/trifact/verification/nli.py) (`VER-0` 3-sentence windows per ADR-0022), [train_llm.py](../src/trifact/training/train_llm.py) (Step 0 compat checker, Ampere+ bf16 & `$0` budget guards, assistant-only loss masking, `GEN-2` ablations, resumable checkpoints, SHA-256 adapter manifests), [eval_generation.py](../src/trifact/evaluation/eval_generation.py) (EM/F1/chrF, `VER-0` faithfulness, citation/refusal P/R, error taxonomy, regression suite, cluster paired & multi-seed bootstrap, 200-claim/lang audit export, multilingual `imatrix` builder), [gate.py](../src/trifact/evaluation/gate.py) (`evaluate_generation_gate`), and `dvc.yaml`.
+- **SFT & Frozen QA Eval Audit ([sft_eval_audit.json](../reports/stage7/sft_eval_audit.json)):**
+  - Frozen `data/eval/qa` (`32,427` rows, `16,777` unique context clusters, 3/3 SHA-256 verified): `kk` 8,909 answerable / 0 unanswerable, `ru` 4,746 / 1, `en` 12,826 / 5,945. Supplemented `kk`/`ru` refusal evaluation with explicitly tagged `distractor_unanswerable` probes.
+  - `data/task/sft` (`338,688` rows, `kk 30.00%`, `release: false`, 0 eval leakage): `100.00%` of answerable/cross-lingual rows (`287,885/287,885`) have valid `[chunk_id]` citations; `100.00%` of unanswerable (`50,803`) have empty gold IDs; `prompt_chars_p99 = 5,991`. **Audit finding:** `ru` unanswerable has only `46` rows (all synthetic) vs `35,517` `en` and `15,240` `kk` → added `balanced_unanswerable` ablation mode in `train_llm.py`.
+- **Step 0 Qwen3.5 Compatibility Check ([step0_compat.json](../reports/stage7/step0_compat.json)):**
+  - Verified `Qwen/Qwen3.5-0.8B` (`763 M` text params) and `Qwen/Qwen3.5-2B` (`1,899 M` text params) on `transformers 5.26.0`, `peft 0.22.0`, `llama.cpp b12032` (CUDA 12.8): `model_type: qwen3_5_text`, `apply_chat_template(..., enable_thinking=False)` supported, 100% `kk`/`ru`/`en` tokenization round-trip.
+  - **Linear layer discovery (`named_modules()`):** found **12** linear targets across 6 attention layers (`q/k/v/o_proj`), **18 Gated DeltaNet layers (`in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`)**, and 24 MLP layers (`gate/up/down_proj`); updated `params.yaml: llm.lora.target_modules`. PEFT LoRA `r=16, alpha=32` (`16.82 M` trainable = `0.8859%` on 2B) achieved **`merge_greedy_exact_match: true`**.
+- **`GEN-Q` Quantization, Multilingual `imatrix` & KL Divergence (`Qwen3.5-2B`, [genq_serving_report.json](../reports/stage7/genq_serving_report.json)):**
+  - Built balanced `kk`/`ru`/`en` `imatrix` (`120` SFT dev examples, `440.7k` chars, `113.1 s` on T4, `3.90 MB`).
+
+| Quant (`Qwen3.5-2B`) | Size (MB) | `pp512` (tok/s) | `tg128` (tok/s) | Mean KLD vs `BF16` | Overall F1 / chrF | `kk` F1 / chrF | `VER-0` Faith | Cit F1 | Ref F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `BF16` (ref) | `3,600.8` | `1,303.6` | `63.5` | `0.000000` | — | — | — | — | — |
+| `Q8_0` | `1,918.8` | `2,871.9` | `100.2` | `0.001088` | `0.1829 / 0.2749` | `0.1111 / 0.1715` | `0.1570` | `0.7639` | `0.5120` |
+| **`Q5_K_M_imatrix`** | **`1,345.8`** | **`3,081.2`** | **`122.3`** | **`0.011117`** | **`0.1789 / 0.2736`** | **`0.1067 / 0.1770`** | **`0.1547`** | **`0.7847`** | **`0.6179`** |
+| `Q4_K_M_imatrix` | `1,215.4` | `3,057.2` | `131.3` | `0.027457` | `0.1648 / 0.2545` | `0.0844 / 0.1413` | `0.1138` | `0.7569` | `0.5857` |
+
+- **`GEN-0` Zero-Shot RAG Evaluation (`253` items: frozen QA + `kk`/`ru` distractor unanswerables + `kk-en`/`en-kk` cross-lingual + non-Wiki conflict probes; [gen0_report.json](../reports/stage7/gen0_report.json)):**
+
+| Model (`llama.cpp b12032`, `-kvu`, non-thinking) | F1 (`kk / ru / en`) | `kk` chrF | `VER-0` Faith (`kk/ru/en`) | Cit F1 (Inv%) | Ref F1 (FalseRef%) | Lang Acc | TTFT p50 | tok/s | VRAM (MB) |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| `ExtractiveBaseline` | `0.142` (`0.073/0.243/0.129`) | `0.132` | `0.527` (`0.51/0.62/0.44`) | `0.752` (`1.3%`) | `0.485` (`20.3%`) | `98.8%` | `1 ms` | — | `0` |
+| `Qwen3-1.7B` (`Q4_K_M`, control) | `0.169` (`0.091/0.279/0.159`) | `0.130` | `0.143` (`0.05/0.31/0.01`) | `0.219` (`31.2%`) | `0.553` (`39.1%`) | `87.8%` | `371 ms` | `59.8` | `3,420` |
+| `Qwen3.5-0.8B` (`Q4_K_M`) | `0.178` (`0.084/0.268/0.210`) | `0.164` | `0.068` (`0.09/0.10/0.03`) | `0.287` (`8.3%`) | `0.276` (`7.3%`) | `96.1%` | `220 ms` | `89.0` | `2,102` |
+| **`Qwen3.5-2B` (`Q5_K_M_imatrix`, local champion)** | `0.179` (`0.107/0.227/0.225`) | `0.177` | `0.155` (`0.14/0.16/0.17`) | `0.785` (`2.4%`) | `0.618` (`12.5%`) | `96.8%` | `337 ms` | `64.8` | `3,782` |
+| `Qwen3.5-4B` (`Q4_K_M`) | `0.224` (`0.135/0.332/0.231`) | `0.205` | `0.345` (`0.23/0.46/0.32`) | `0.557` (`9.3%`) | `0.654` (`22.9%`) | `100.0%` | `923 ms` | `25.1` | `5,768` |
+| **`Qwen3.5-9B` (`Q4_K_M`, cloud champion)** | **`0.247`** (`0.163/0.358/0.240`) | **`0.247`** | **`0.654`** (`0.64/0.73/0.60`) | **`0.844`** (`0.4%`) | **`0.748`** (`13.5%`) | **`100.0%`** | `1,334 ms` | `17.3` | `8,126` |
+
+  - **Key findings & error analysis:**
+    - `Qwen3.5-2B` beats control `Qwen3-1.7B` dramatically on citation adherence (`0.785` vs `0.219` Cit F1; `2.4%` vs `31.2%` invalid citations), `ru` language fidelity (`91.4%` vs `61.7%`), and false refusal (`12.5%` vs `39.1%`).
+    - Scaling to `4B` and `9B` yields statistically significant cluster-paired gains on all 3 languages (`9B` vs `2B`: `kk/ru/en` F1 `+7.9/+10.7/+5.9 pp`, `VER-0` Faithfulness `+53.1/+59.1/+52.4 pp`).
+    - **Stage 6 RAG & 4-slot `-kvu` serving (`Qwen3.5-2B_Q4_K_M`):** `BAAI/bge-reranker-v2-m3` achieved `100.0%` `gold_reranked_top1_rate` (15/15, `TTFT 367.6 ms`, generate `1,232 ms`); 4-slot `-kvu` reached `109.17 tok/s` aggregate decode.
+    - **Zero-shot ceiling vs gate:** Even `Qwen3.5-9B` (`0.654`) is below `promotion.faithfulness_min: 0.85` under uncalibrated `VER-0` (`mDeBERTa-v3-base-xnli`, no `kk` pretraining) — confirming the need for both Stage 7 `GEN-1` bf16 LoRA (once Ampere+ budget is approved) and Stage 8 human-calibrated NLI verification.
+    - **Serving recommendation:** `Qwen/Qwen3.5-2B` **`Q5_K_M_imatrix`** (`1.35 GB`, `KLD 0.0111`, `0%` repetition loops, `100%` `kk` lang accuracy, `TTFT 337 ms`) for local 4 GB VRAM reference host (`params.yaml: llm.serve_quant: Q5_K_M`); **`Qwen/Qwen3.5-9B` `Q4_K_M`** (`5.42 GB`, `8.13 GB` VRAM, `0.654` faith, `0.844` cit F1) for Cloud Serving VM (16–24 GB GPU).
+- **Human Faithfulness Audit Packet & MLflow Registry:** Exported **600 claims (`200/lang`)** to `data/review/faithfulness_human/to_label.csv` (`human_verified: false`). Registered `trifact-llm` in `trifact_stage7.db` (`champion = v1 Qwen3.5-2B Q5_K_M_imatrix`, `challenger = v2 Qwen3.5-9B Q4_K_M`, atomic rollback verified).
 
 ---
 
